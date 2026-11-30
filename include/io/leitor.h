@@ -18,22 +18,40 @@
 RESULTADO lerDataset(ESTRUTURA_DATASET **bufferSaida);
 
 /**
- * @brief               Realiza a função lerRegistrosComElos com parametros para compras.
+ * @brief                       Realiza a função lerRegistrosComElos com parametros para compras.
  * 
- * @param bufferSaida   Ponteiro para um ponteiro para armazenar os registros de compras.
+ * @param bufferSaida           Ponteiro para um ponteiro para armazenar os registros de compras.
  * 
- * @return RESULTADO    Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
+ * @return RESULTADO            Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
  */
 RESULTADO lerCompra(ESTRUTURA_COMPRA **bufferSaida);
 
 /**
- * @brief               Realiza a função lerRegistrosComElos com parametros para produtos.
+ * @brief                       Realiza a função lerRegistrosComElos com parametros para produtos.
+ *
+ * @param bufferSaida           Ponteiro para um ponteiro para armazenar os registros de produtos.
  * 
- * @param bufferSaida   Ponteiro para um ponteiro para armazenar os registros de produtos.
- * 
- * @return RESULTADO    Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
+ * @return RESULTADO            Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
  */
 RESULTADO lerProduto(ESTRUTURA_PRODUTO **bufferSaida);
+
+/**
+ * @brief                       Realiza a função lerRegistrosComElos com parametros para estrutura das compras.
+ *
+ * @param bufferSaida           Ponteiro para um ponteiro para armazenar os registros.
+ * 
+ * @return RESULTADO            Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
+ */
+RESULTADO lerTodosRegistros(ESTRUTURA_COMPRA **bufferSaida);
+
+/**
+ * @brief                       Realiza a função lerRegistrosComElos com parametros para estrutura dos produtos.
+ *
+ * @param bufferSaida           Ponteiro para um ponteiro para armazenar os registros.
+ * 
+ * @return RESULTADO            Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
+ */
+RESULTADO lerTodosRegistros(ESTRUTURA_PRODUTO **bufferSaida);
 
 /**
  * @brief                   Realiza a pesquisa binaria generica dentro de um arquivo de dados.
@@ -88,6 +106,9 @@ RESULTADO pesquisaIndice(
     int (*obterChaveDados)(const T*),
     T **saida
 );
+
+template <typename T>
+int calcularQuantidadeRegistros(const char *nomeArquivoDados, const char *nomeArquivoTemp);
 
 /**
  * @brief       Pergunta o numero do produto que você quer usar.

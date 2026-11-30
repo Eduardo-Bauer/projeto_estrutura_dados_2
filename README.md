@@ -19,23 +19,13 @@ O dataset original contém registros de acessos, visualizações e compras de pr
 Para validar a organização sequencial-indexada sem carregar a base de dados para a memória RAM, foram definidas três questões principais que são respondidas diretamente pelas operações de busca do sistema:
 
 ### Pergunta 1: Conversão de Catálogo em Venda (Busca por `product_id`)
-> *"Um determinado produto cadastrado no catálogo da loja (identificado pelo seu `product_id`) chegou a ser efetivamente comprado pelos usuários, e por qual valor e marca ele foi comercializado?"*
-
-* **Hipótese A:** Nem todos os produtos presentes no catálogo geral (`ARQUIVO_PRODUTO`) possuem registros de venda concretizada (`event_type == "purchase"`) no arquivo de compras (`ARQUIVO_COMPRA`).
-* **Hipótese B:** Produtos de marcas consolidadas possuem registros ativos tanto no arquivo de catálogo quanto no arquivo de compras.
-* **Como responder no sistema:** Utilizar as opções **[3] Consultar dado por pesquisa binária** ou **[5] Consultar dados a partir do índice** informando o `product_id` primeiro no **Arquivo de Produtos** (para atestar sua existência e marca no catálogo) e, em seguida, no **Arquivo de Compras** (para verificar a ocorrência da venda e o `price` praticado).
+> *"Um determinado produto cadastrado chegou a ser comprado pelos usuários, e por qual valor e marca ele foi comercializado?"*
 
 ### Pergunta 2: Rastreamento Sequencial de Transações (Busca por `numeracao`)
-> *"Qual foi o $N$-ésimo registro de compra efetivada no e-commerce (por exemplo, a 1ª, a 100ª ou a 500ª compra registrada na base) e a qual marca e faixa de preço esse produto pertence?"*
+> *"Qual foi o 900º registro de compra efetivada no e-commerce e a qual sua marca, preço e produto?"*
 
-* **Hipótese A:** É possível recuperar instantaneamente qualquer transação específica pela sua ordem sequencial de ocorrência (`numeracao`) em complexidade logarítmica $\mathcal{O}(\log N)$, sem percorrer o arquivo sequencialmente desde o início.
-* **Como responder no sistema:** Utilizar as opções **[4] Consultar dado por sequência** (pesquisa binária direta) ou **[6] Consultar dado por sequência (índice)** no **Arquivo de Compras**, informando o número sequencial desejado.
-
-### Pergunta 3: Desempenho de Consulta e Integridade após Atualizações Dinâmicas
-> *"Como manter a eficiência de consulta por um produto ou compra específica após a chegada de novos registros fora de ordem ou do cancelamento (exclusão) de registros, sem reconstruir o arquivo inteiro a cada operação?"*
-
-* **Hipótese A:** O uso de um **Índice Parcial** (Opções 5 e 6) reduz o espaço de busca no arquivo de dados a um único bloco delimitado por `primeiro_numeracao` e `ultimo_numeracao`, exigindo menos leituras em disco no arquivo principal do que a pesquisa binária global (Opções 3 e 4).
-* **Hipótese B:** A combinação de uma área de extensão (`arqTemp`) encadeada pelo campo `elo` com a marcação de exclusão lógica (`excluido = 1`) permite inserir e remover registros mantendo a consistência das consultas antes da reorganização física ao encerrar o programa (**Opção 0**).
+### Pergunta 3: Rastreamento Sequencial de Produtos (Busca por `numeracao`)
+> *"Qual foi o 900º registro produto cadastrado no e-commerce e a qual sua marca e produto?"*
 
 ---
 

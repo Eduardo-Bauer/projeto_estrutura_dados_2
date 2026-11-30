@@ -17,7 +17,7 @@ RESULTADO lerDataset(ESTRUTURA_DATASET **bufferSaida){
         return {0, "Erro: Memoria insuficiente para o buffer."};
     }
 
-    /* 2. Abre o dataset como reitura */
+    /* 2. Abre o dataset como leitura */
     /* Ponteiro para o arquivo dataset */
     FILE *dataset = abrirArquivo(DATASET, "rb");
     if(dataset == NULL){
@@ -39,7 +39,7 @@ RESULTADO lerDataset(ESTRUTURA_DATASET **bufferSaida){
 }
 
 template <typename T>
-RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArquivoTemp, T **bufferSaida){
+RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArquivoTemp, int quantidadeLeitura, T **bufferSaida, const int lerExcluido){
     /* Contador sequencial */
     int i = 0;
     /* Registro do arquivo de dados (compra ou produto) */
@@ -49,7 +49,11 @@ RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArqu
 
     /* 1. Cria buffer dos registros que serao lidos */
     /* Buffer para armazenar os arquivos lidos */
-    T *buffer = (T*)calloc(QUANTIDADE_REGISTRO, sizeof(T));
+    if(quantidadeLeitura == 0){
+        return {0, "Erro: Sem arquivos para ler."};
+    }
+
+    T *buffer = (T*)calloc(quantidadeLeitura, sizeof(T));
     if(buffer == NULL){
         return {0, "Erro: Memoria insuficiente para o buffer."};
     }
@@ -72,21 +76,21 @@ RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArqu
     }
 
     /* 4. Percorre o arquivo de dados até terminar a quantidade de registros para ler ou nao achar mais nenhum arquivo */
-    while(i < QUANTIDADE_REGISTRO && fread(&itemPrincipal, sizeof(T), 1, arqDados) == 1){
+    while(i < quantidadeLeitura && fread(&itemPrincipal, sizeof(T), 1, arqDados) == 1){
         /* 4.1. Se o registro do arquivo principal nao estiver excluido, adiciona ao buffer */
-        if(itemPrincipal.excluido == 0){
+        if(lerExcluido || itemPrincipal.excluido == 0){
             buffer[i++] = itemPrincipal;
         }
 
         /* 4.2. Se este registro possuir elos no arquivo temporario, percorre a cadeia em ordem */
         int eloAtual = itemPrincipal.elo;
-        while(eloAtual != -1 && i < QUANTIDADE_REGISTRO){
+        while(eloAtual != -1 && i < quantidadeLeitura){
             fseek(arqTemp, sizeof(T) * eloAtual, SEEK_SET);
             if(fread(&itemTemp, sizeof(T), 1, arqTemp) != 1){
                 break;
             }
 
-            if(itemTemp.excluido == 0){
+            if(lerExcluido || itemTemp.excluido == 0){
                 buffer[i++] = itemTemp;
             }
 
@@ -101,12 +105,60 @@ RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArqu
     return {1, "Sucesso ao carregar os registros na memoria."};
 }
 
+template <typename T>
+int calcularQuantidadeRegistros(const char *nomeArquivoDados, const char *nomeArquivoTemp){
+    /* Contador de registros nos arquivos */
+    int totalRegistro = 0;
+    
+    /* 1. Abre o arquivo principal */
+    /* Ponteiro para o arquivo principal */
+    FILE *arquivoPrincipal = fopen(nomeArquivoDados, "rb");
+    if(arquivoPrincipal == NULL){
+        return totalRegistro;
+    }
+
+    /* 2. Calcula a quantidade total de registros presentes no arquivo principal */
+    fseek(arquivoPrincipal, 0, SEEK_END);
+    totalRegistro += (int)(ftell(arquivoPrincipal) / sizeof(T));
+
+    fclose(arquivoPrincipal);
+
+    /* 3. Abre o arquivo temporario */
+    /* Ponteiro para o arquivo temporario */
+    FILE *arquivoTemp = fopen(nomeArquivoTemp, "rb");
+    if(arquivoTemp == NULL){
+        return totalRegistro;
+    }
+
+    /* 4. Calcula a quantidade total de registros presentes no arquivo temporario */
+    fseek(arquivoTemp, 0, SEEK_END);
+    totalRegistro += (int)(ftell(arquivoTemp) / sizeof(T));
+
+    fclose(arquivoTemp);
+
+    return totalRegistro;
+}
+
+RESULTADO lerTodosRegistros(ESTRUTURA_COMPRA **bufferSaida){
+    /* Quantidade de registros dentro dos arquivos */
+    int quantidadeRegistro = calcularQuantidadeRegistros<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA);
+
+    return lerRegistrosComElos<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA, quantidadeRegistro, bufferSaida, 1);
+}
+
+RESULTADO lerTodosRegistros(ESTRUTURA_PRODUTO **bufferSaida){
+    /* Quantidade de registros dentro dos arquivos */
+    int quantidadeRegistro = calcularQuantidadeRegistros<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO);
+
+    return lerRegistrosComElos<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO, quantidadeRegistro, bufferSaida, 1);
+}
+
 RESULTADO lerCompra(ESTRUTURA_COMPRA **bufferSaida){
-    return lerRegistrosComElos<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA, bufferSaida);
+    return lerRegistrosComElos<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA, QUANTIDADE_REGISTRO, bufferSaida, 0);
 }
 
 RESULTADO lerProduto(ESTRUTURA_PRODUTO **bufferSaida){
-    return lerRegistrosComElos<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO, bufferSaida);
+    return lerRegistrosComElos<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO, QUANTIDADE_REGISTRO, bufferSaida, 0);
 }
 
 template <typename T>

@@ -4,11 +4,12 @@
 #include <windows.h>
 #include "utils/constantes.h"
 #include "utils/arquivo.h"
-#include "models/status.h"
+#include "utils/hash.h"
 #include "models/indice.h"
 #include "io/leitor.h"
 #include "io/escritor.h"
 #include "io/tela.h"
+#include "models/status.h"
 
 void inserirDadosIniciais(){
     mostrarMensagem({2, "Iniciando a insercao dos dados iniciais."});
@@ -502,9 +503,25 @@ void encerrarSistema(){
     mostrarMensagem({1, "Sistema encerrado com sucesso."});
 }
 
+void indiceHash(){
+    ESTRUTURA_COMPRA *bufferCompra = NULL;
+
+    INDICE_HASH *indiceHash = NULL;
+
+    mostrarMensagem({2, "Criando indice Hash na memoria."});
+
+    mostrarMensagem(lerTodosRegistros(&bufferCompra));
+    
+    mostrarMensagem(criarIndiceHash(bufferCompra, &indiceHash));
+
+    free(bufferCompra);
+}
+
 int main(){
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+
+    indiceHash();
 
     while(1){
         int opcao = mostrarMenuInicial();

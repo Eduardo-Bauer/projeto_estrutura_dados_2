@@ -34,4 +34,7 @@
 /* Quantidade de registros dentro de um bloco do indice. */
 #define QUANTIDADE_REGISTRO_INDICE 10000UL
 
+/* Valor para calcular o valor hash. */
+#define VALOR_HASH 1299709
+
 #endif

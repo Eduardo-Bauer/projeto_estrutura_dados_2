@@ -20,4 +20,12 @@ typedef struct indice_compra{
     int ultimo_produto_id;
 }INDICE_COMPRA;
 
+/* Estrutura existente dentro do indice hash. */
+typedef struct indice_hash{
+    int numeracao;
+    int posFisico;
+    int arquivo;
+    indice_hash *elo;         
+}INDICE_HASH;
+
 #endif
