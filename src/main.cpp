@@ -503,25 +503,69 @@ void encerrarSistema(){
     mostrarMensagem({1, "Sistema encerrado com sucesso."});
 }
 
-void indiceHash(){
+void InicializarIndiceHash(){
     ESTRUTURA_COMPRA *bufferCompra = NULL;
 
-    INDICE_HASH *indiceHash = NULL;
+    INDICE_HASH *tabelaHash = NULL;
+
+    RETORNO_HASH retornoHash;
+
+    int numeroCompra;
+    int continuar = 1;
 
     mostrarMensagem({2, "Criando indice Hash na memoria."});
 
-    mostrarMensagem(lerTodosRegistros(&bufferCompra));
+    if(lerTodosRegistros(&bufferCompra).sucesso == 0){
+        mostrarMensagem({0, "Erro: Nao foi possivel carregar compras para o hash."});
+        return;
+    }
     
-    mostrarMensagem(criarIndiceHash(bufferCompra, &indiceHash));
+    mostrarMensagem(criarIndiceHash(bufferCompra, &tabelaHash));
 
     free(bufferCompra);
+
+    while(continuar == 1){
+        ESTRUTURA_COMPRA *registro = NULL;
+
+        mostrarMensagem({2, "Digite a numeracao da compra: "});
+        scanf("%d", &numeroCompra);
+
+        if(numeroCompra < 0){
+            mostrarMensagem({0, "Numeracao invalida."});
+            continue;
+        }
+
+        retornoHash = consultarIndiceHash(&tabelaHash, numeroCompra);
+        
+        if(retornoHash.arquivo == 1){
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, retornoHash.posFisico, &registro));
+
+        }else if(retornoHash.arquivo == 2){
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_COMPRA>(ARQUIVO_TEMP_COMPRA, retornoHash.posFisico, &registro));
+
+        }else{
+            mostrarMensagem({0, "Compra nao encontrada no indice hash."});
+        }
+
+        if(registro != NULL){
+            mostrarDadosCompra(registro, 1);
+            free(registro);
+        }
+
+        mostrarMensagem({2, "Deseja realizar outra consulta no Hash? (1 - Sim / 0 - Nao): "});
+        scanf("%d", &continuar);
+    }
+
+    limparIndiceHash(&tabelaHash);
+}
+
+void InicializarIndiceTree(){
+
 }
 
 int main(){
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
-
-    indiceHash();
 
     while(1){
         int opcao = mostrarMenuInicial();
@@ -569,6 +613,16 @@ int main(){
 
             case 9:{
                 excluirRegistroSequencial();
+                break;
+            }
+
+            case 10:{
+                InicializarIndiceHash();
+                break;
+            }
+
+            case 11:{
+                InicializarIndiceTree();
                 break;
             }
 

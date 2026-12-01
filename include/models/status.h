@@ -7,4 +7,14 @@ typedef struct resultado{
     const char *mensagem; // Ponteiro para o texto
 } RESULTADO;
 
+typedef struct retornoHash{
+    int posFisico;
+    int arquivo;
+} RETORNO_HASH;
+
+typedef struct retorno_arvore {
+    int posFisico;
+    int arquivo;
+} RETORNO_ARVORE;
+
 #endif

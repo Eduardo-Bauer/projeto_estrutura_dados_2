@@ -18,7 +18,9 @@ SRCS := $(SRC_DIR)/main.cpp \
 		$(SRC_DIR)/io/escritor.cpp \
 		$(SRC_DIR)/io/tela.cpp \
         $(SRC_DIR)/utils/arquivo.cpp \
-		$(SRC_DIR)/utils/hash.cpp 
+		$(SRC_DIR)/utils/hash.cpp  \
+		$(SRC_DIR)/utils/arvore.cpp
+
 
 # Mapeia .cpp -> .o
 OBJS := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)

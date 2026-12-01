@@ -37,4 +37,16 @@
 /* Valor para calcular o valor hash. */
 #define VALOR_HASH 1299709
 
+/* Calculo para pagina de 4096 bytes em arquitetura 64 bits:
+   - Metadados (qtdChaves + ehFolha): 8 bytes
+   - CHAVE_ARVORE (3 ints): 12 bytes
+   - Ponteiro para filho: 8 bytes
+   Com grau minimo t = 102 (ordem m = 204):
+   - Maximo de chaves: 2*t - 1 = 203 -> 203 * 12 = 2436 bytes (+ 4 bytes de alinhamento = 2440)
+   - Maximo de filhos: 2*t     = 204 -> 204 * 8  = 1632 bytes
+   - Total do nodo: 8 + 2440 + 1632 = 4080 bytes <= 4096 bytes */
+#define GRAU_MINIMO_ARVORE_B 102
+#define MAX_CHAVES_ARVORE_B (2 * GRAU_MINIMO_ARVORE_B - 1)
+#define MAX_FILHOS_ARVORE_B (2 * GRAU_MINIMO_ARVORE_B)
+
 #endif

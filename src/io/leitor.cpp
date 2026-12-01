@@ -143,14 +143,14 @@ RESULTADO lerTodosRegistros(ESTRUTURA_COMPRA **bufferSaida){
     /* Quantidade de registros dentro dos arquivos */
     int quantidadeRegistro = calcularQuantidadeRegistros<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA);
 
-    return lerRegistrosComElos<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA, quantidadeRegistro, bufferSaida, 1);
+    return lerRegistrosComElos<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA, quantidadeRegistro, bufferSaida, 0);
 }
 
 RESULTADO lerTodosRegistros(ESTRUTURA_PRODUTO **bufferSaida){
     /* Quantidade de registros dentro dos arquivos */
     int quantidadeRegistro = calcularQuantidadeRegistros<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO);
 
-    return lerRegistrosComElos<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO, quantidadeRegistro, bufferSaida, 1);
+    return lerRegistrosComElos<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO, quantidadeRegistro, bufferSaida, 0);
 }
 
 RESULTADO lerCompra(ESTRUTURA_COMPRA **bufferSaida){
@@ -442,6 +442,35 @@ template RESULTADO pesquisaIndice<ESTRUTURA_COMPRA, INDICE_COMPRA>(
     int (*)(const INDICE_COMPRA*), int (*)(const INDICE_COMPRA*), int (*)(const ESTRUTURA_COMPRA*),
     ESTRUTURA_COMPRA**
 );
+
+
+template <typename T>
+RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **bufferSaida){
+    T *registro = (T*)malloc(sizeof(T));
+    if(registro == NULL){
+        return {0, "Erro: Memoria insuficiente para o registro."};
+    }
+
+    FILE *arquivo = fopen(nomeArquivo, "rb");
+    if(arquivo == NULL){
+        free(registro);
+        return {0, "Erro: Falha ao abrir o arquivo."};
+    }
+
+    fseek(arquivo, sizeof(T) * deslocamento, SEEK_SET);
+    if(fread(registro, sizeof(T), 1, arquivo) != 1){
+        fclose(arquivo);
+        free(registro);
+        return {0, "Erro: Falha ao ler o registro no arquivo."};
+    }
+
+    fclose(arquivo);
+    *bufferSaida = registro;
+
+    return {1, "Registro encontrado com sucesso."};
+}
+
+template RESULTADO lerRegistroArquivo<ESTRUTURA_COMPRA>(const char*, int, ESTRUTURA_COMPRA**);
 
 int escolherProduto(){
     int produto = 0;

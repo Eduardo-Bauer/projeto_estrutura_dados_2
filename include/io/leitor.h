@@ -110,6 +110,9 @@ RESULTADO pesquisaIndice(
 template <typename T>
 int calcularQuantidadeRegistros(const char *nomeArquivoDados, const char *nomeArquivoTemp);
 
+template <typename T>
+RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **bufferSaida);
+
 /**
  * @brief       Pergunta o numero do produto que você quer usar.
  * 

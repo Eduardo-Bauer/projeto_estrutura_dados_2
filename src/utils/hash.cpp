@@ -7,6 +7,48 @@
 #include "utils/constantes.h"
 #include "io/leitor.h"
 
+RETORNO_HASH consultarIndiceHash(INDICE_HASH **tabelaHash, int numeracao){
+    if(tabelaHash == NULL || *tabelaHash == NULL){
+        return {-1, -1};
+    }
+
+    INDICE_HASH *compra = &(*tabelaHash)[numeracao % VALOR_HASH];
+
+    if(compra->arquivo == 0){
+        return {-1, -1};
+    }
+
+    while(compra != NULL){
+        if(compra->numeracao == numeracao){
+            return {compra->posFisico, compra->arquivo};
+        }
+        compra = compra->elo;
+    }
+
+    return {-1, -1};
+}
+
+RESULTADO limparIndiceHash(INDICE_HASH **tabelaHash){
+    if(tabelaHash == NULL || *tabelaHash == NULL){
+        return {0, "Indice hash ja esta limpo."};
+    }
+
+    INDICE_HASH *tabela = *tabelaHash;
+
+    for(int i = 0; i < VALOR_HASH; i++){
+        INDICE_HASH *atual = tabela[i].elo;
+        while(atual != NULL){
+            INDICE_HASH *prox = atual->elo;
+            free(atual);
+            atual = prox;
+        }
+    }
+
+    free(tabela);
+    *tabelaHash = NULL;
+    return {1, "Indice hash limpo com sucesso."};
+}
+
 RESULTADO criarIndiceHash(ESTRUTURA_COMPRA *buffer, INDICE_HASH **indiceHash){
     int hash = 0;
 
@@ -25,14 +67,14 @@ RESULTADO criarIndiceHash(ESTRUTURA_COMPRA *buffer, INDICE_HASH **indiceHash){
         return {0, "Erro: Memoria insuficientes para a tabela hash."};
     }
 
-    for(int i = 0; i < quantTotal; i++){
+    for(int i = 0; i < quantTotal && buffer[i].product_id != 0; i++){
         if(buffer[i].numeracao >= quantArquivoPrincipal){
             item.arquivo = 2;
-            item.posFisico = (buffer[i].numeracao - quantArquivoPrincipal) * sizeof(ESTRUTURA_COMPRA);
+            item.posFisico = buffer[i].numeracao - quantArquivoPrincipal;
 
         }else{
             item.arquivo = 1;
-            item.posFisico = buffer[i].numeracao * sizeof(ESTRUTURA_COMPRA);
+            item.posFisico = buffer[i].numeracao;
         }
 
         item.numeracao = buffer[i].numeracao;
@@ -52,7 +94,7 @@ RESULTADO criarIndiceHash(ESTRUTURA_COMPRA *buffer, INDICE_HASH **indiceHash){
 
             prox->elo = (INDICE_HASH*)malloc(sizeof(INDICE_HASH));
             if(prox->elo == NULL){
-                free(tabelaHash);
+                limparIndiceHash(&tabelaHash);
                 return {0, "Erro: Memoria insuficientes para o registro no indice hash."};
             }
             *prox->elo = item;
