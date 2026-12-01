@@ -41,7 +41,8 @@ int mostrarMenuInicial(){
            AZUL "║" PADRAO " [8] - Remover dados por codigo              "          AZUL "║\n"
            AZUL "║" PADRAO " [9] - Remover dados por sequencia           "          AZUL "║\n"
            AZUL "║" PADRAO " [10] - Consultar tabela hash (compra)       "          AZUL "║\n"
-           AZUL "║" PADRAO " [11] - Consultar arvore binaria (produto)   "          AZUL "║\n"
+           AZUL "║" PADRAO " [11] - Consultar arvore B (produto)         "          AZUL "║\n"
+           AZUL "║" PADRAO " [12] - Consultar exaustiva                  "          AZUL "║\n"
            AZUL "║" PADRAO " [0] - Fechar programa                       "          AZUL "║\n\n" PADRAO);
 
     printf(AZUL "Digite sua escolha: " PADRAO);
@@ -65,7 +66,7 @@ void mostrarMensagem(RESULTADO mensagem) {
 void mostrarDadosCompra(ESTRUTURA_COMPRA const *registro, int const quantidade){
     /* Percorre ate a quantidade de registros do buffer acabar */
     for(int i = 0; i < quantidade; i++){
-        if(registro[i].product_id != 0 && registro->excluido == 0){
+        if(registro[i].product_id != 0 && registro[i].excluido == 0){
             printf("numeracao: %d | "
                    "produto: %d | "
                    "preco: %.2f | "
@@ -83,7 +84,7 @@ void mostrarDadosCompra(ESTRUTURA_COMPRA const *registro, int const quantidade){
 void mostrarDadosProduto(ESTRUTURA_PRODUTO const *registro, int const quantidade){
     /* Percorre ate a quantidade de registros do buffer acabar */
     for(int i = 0; i < quantidade; i++){
-        if(registro[i].product_id != 0 && registro->excluido == 0){
+        if(registro[i].product_id != 0 && registro[i].excluido == 0){
             printf("numeracao: %d | "
                    "produto: %d | "
                    "marca: %s\n", 

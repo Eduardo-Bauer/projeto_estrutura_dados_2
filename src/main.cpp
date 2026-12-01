@@ -1,15 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <windows.h>
 #include "utils/constantes.h"
 #include "utils/arquivo.h"
 #include "utils/hash.h"
+#include "utils/arvore.h"
 #include "models/indice.h"
+#include "models/status.h"
 #include "io/leitor.h"
 #include "io/escritor.h"
 #include "io/tela.h"
-#include "models/status.h"
 
 void inserirDadosIniciais(){
     mostrarMensagem({2, "Iniciando a insercao dos dados iniciais."});
@@ -504,14 +504,14 @@ void encerrarSistema(){
 }
 
 void InicializarIndiceHash(){
+    int numeroCompra;
+    int continuar = 1;
+    
     ESTRUTURA_COMPRA *bufferCompra = NULL;
 
     INDICE_HASH *tabelaHash = NULL;
 
     RETORNO_HASH retornoHash;
-
-    int numeroCompra;
-    int continuar = 1;
 
     mostrarMensagem({2, "Criando indice Hash na memoria."});
 
@@ -559,8 +559,76 @@ void InicializarIndiceHash(){
     limparIndiceHash(&tabelaHash);
 }
 
-void InicializarIndiceTree(){
+void InicializarIndiceTree() {
+    int idProduto = 0;
+    int continuar = 1;
 
+    ESTRUTURA_PRODUTO *bufferProduto = NULL;
+
+    NODO_ARVORE_B *raizArvoreB = NULL;
+
+    RETORNO_ARVORE retornoArvore;
+
+    mostrarMensagem({2, "Criando indice em Arvore B na memoria."});
+
+    if (lerTodosRegistros(&bufferProduto).sucesso == 0) {
+        mostrarMensagem({0, "Erro: Nao foi possivel carregar produtos para a arvore B."});
+        return;
+    }
+
+    mostrarMensagem(criarIndiceArvoreB(bufferProduto, &raizArvoreB));
+    free(bufferProduto);
+
+    while(continuar == 1){
+        ESTRUTURA_PRODUTO *registro = NULL;
+
+        mostrarMensagem({2, "Digite o product_id do produto: "});
+        scanf("%d", &idProduto);
+
+        retornoArvore = consultarIndiceArvoreB(raizArvoreB, idProduto);
+
+        if (retornoArvore.arquivo == 1) {
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, retornoArvore.posFisico, &registro));
+
+        } else if (retornoArvore.arquivo == 2) {
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_PRODUTO>(ARQUIVO_TEMP_PRODUTO, retornoArvore.posFisico, &registro));
+
+        } else {
+            mostrarMensagem({0, "Produto nao encontrado na arvore B."});
+        }
+
+        if (registro != NULL) {
+            mostrarDadosProduto(registro, 1);
+            free(registro);
+        }
+
+        mostrarMensagem({2, "Deseja realizar outra consulta na B-tree? (1 - Sim / 0 - Nao): "});
+        scanf("%d", &continuar);
+    }
+
+    limparIndiceArvoreB(&raizArvoreB);
+}
+
+void ConsultarExaustiva(){
+    int continuar = 1;
+    int numeroCompra = 0;
+
+    while(continuar == 1){
+        ESTRUTURA_COMPRA *registro = NULL;
+
+        mostrarMensagem({2, "Digite a numeracao da compra: "});
+        scanf("%d", &numeroCompra);
+
+        mostrarMensagem(pesquisaExaustiva(numeroCompra, &registro));
+
+        if(registro != NULL){
+            mostrarDadosCompra(registro, 1);
+            free(registro);
+        }
+
+        mostrarMensagem({2, "Deseja realizar outra consulta exaustiva? (1 - Sim / 0 - Nao): "});
+        scanf("%d", &continuar);
+    }
 }
 
 int main(){
@@ -623,6 +691,11 @@ int main(){
 
             case 11:{
                 InicializarIndiceTree();
+                break;
+            }
+
+            case 12:{
+                ConsultarExaustiva();
                 break;
             }
 

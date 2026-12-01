@@ -113,6 +113,8 @@ int calcularQuantidadeRegistros(const char *nomeArquivoDados, const char *nomeAr
 template <typename T>
 RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **bufferSaida);
 
+RESULTADO pesquisaExaustiva(int idProduto, ESTRUTURA_COMPRA **bufferSainda);
+
 /**
  * @brief       Pergunta o numero do produto que você quer usar.
  * 

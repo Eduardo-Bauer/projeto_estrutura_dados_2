@@ -471,6 +471,47 @@ RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **buff
 }
 
 template RESULTADO lerRegistroArquivo<ESTRUTURA_COMPRA>(const char*, int, ESTRUTURA_COMPRA**);
+template RESULTADO lerRegistroArquivo<ESTRUTURA_PRODUTO>(const char*, int, ESTRUTURA_PRODUTO**);
+
+RESULTADO pesquisaExaustiva(int numeroCompra, ESTRUTURA_COMPRA **bufferSaida){
+    ESTRUTURA_COMPRA *registro = (ESTRUTURA_COMPRA*)malloc(sizeof(ESTRUTURA_COMPRA));
+    if(registro == NULL){
+        return {0, "Erro: Memoria insuficiente para o registro."};
+    }
+
+    /* 1. Varre sequencialmente o arquivo principal de compras */
+    FILE *arqPrincipal = fopen(ARQUIVO_COMPRA, "rb");
+    if(arqPrincipal == NULL){
+        free(registro);
+        return {0, "Erro: Falha ao abrir o arquivo principal de compras."};
+    }
+
+    while(fread(registro, sizeof(ESTRUTURA_COMPRA), 1, arqPrincipal) == 1){
+        if(registro->numeracao == numeroCompra && registro->excluido == 0){
+            fclose(arqPrincipal);
+            *bufferSaida = registro;
+            return {1, "Registro encontrado no arquivo principal com sucesso."};
+        }
+    }
+    fclose(arqPrincipal);
+
+    /* 2. Se nao encontrou, varre sequencialmente o arquivo temporario */
+    FILE *arqTemp = fopen(ARQUIVO_TEMP_COMPRA, "rb");
+    if(arqTemp != NULL){
+        while(fread(registro, sizeof(ESTRUTURA_COMPRA), 1, arqTemp) == 1){
+            if(registro->numeracao == numeroCompra && registro->excluido == 0){
+                fclose(arqTemp);
+                *bufferSaida = registro;
+                return {1, "Registro encontrado no arquivo temporario com sucesso."};
+            }
+        }
+        fclose(arqTemp);
+    }
+
+    free(registro);
+    *bufferSaida = NULL;
+    return {0, "Compra nao encontrada no arquivo."};
+}
 
 int escolherProduto(){
     int produto = 0;

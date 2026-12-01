@@ -1,8 +1,7 @@
 #ifndef INDICE_H
 #define INDICE_H
 
-#include "models/arquivoCompra.h"
-#include "models/arquivoProduto.h"
+#include "utils/constantes.h"
 
 /* Estrutura existente dentro do arquivo do indice. */
 typedef struct indice_produto{
