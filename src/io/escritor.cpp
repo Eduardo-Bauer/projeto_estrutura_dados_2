@@ -9,6 +9,7 @@
 #include "models/indice.h"
 #include "utils/constantes.h"
 #include "utils/arquivo.h"
+#include "utils/criptografia.h"
 
 void escreverProduto(FILE *arquivoProduto, const ESTRUTURA_PRODUTO *produto){
     fwrite(produto, sizeof(ESTRUTURA_PRODUTO), 1, arquivoProduto);
@@ -25,6 +26,8 @@ void converterEstruturaProduto(const ESTRUTURA_DATASET *registro, ESTRUTURA_PROD
 
     strncpy(produto->category_code, registro->category_code, sizeof(produto->category_code) - 1);
     produto->category_code[sizeof(produto->category_code) - 1] = '\0';
+
+    cifrarRegistro(produto);
 }
 
 RESULTADO preencherArquivoProduto(const ESTRUTURA_DATASET *buffer){
@@ -78,6 +81,8 @@ void converterEstruturaCompra(const ESTRUTURA_DATASET *registro, ESTRUTURA_COMPR
 
     strncpy(compra->category_code, registro->category_code, sizeof(compra->category_code) - 1);
     compra->category_code[sizeof(compra->category_code) - 1] = '\0';
+
+    cifrarRegistro(compra);
 }
 
 RESULTADO preencherArquivoCompra(const ESTRUTURA_DATASET *buffer){
@@ -193,27 +198,26 @@ template RESULTADO escreverIndice<ESTRUTURA_COMPRA, INDICE_COMPRA>(const char*, 
 
 template <typename T>
 RESULTADO excluirRegistro(const char *nomeArquivoDados, const char *nomeArquivoTemp, T *registro){
-    /* Quantidade total de registros no arquivo de dados principal */
     int totalDados = 0;
-    /* Deslocamento relativo do registro dentro do arquivo temporario */
-    int posTemp = 0;        
-    
-    /* 1. Abre o arquivo principal de dados para leitura e escrita */
-    /* Ponteiro para o arquivo de dados principal */
+    int posTemp = 0;
+
+    T registroCifrado = *registro;
+    registroCifrado.excluido = 1;
+    cifrarRegistro(&registroCifrado);
+    registro->excluido = 1;
+
     FILE *arqDados = abrirArquivo(nomeArquivoDados, "rb+");
     if(arqDados == NULL){
         return {0, "Erro: Falha ao abrir o arquivo principal."};
     }
 
-    /* 2. Calcula a quantidade total de registros no arquivo principal */
     fseek(arqDados, 0, SEEK_END);
     totalDados = (int)(ftell(arqDados) / sizeof(T));
 
     /* 3. Verifica se o registro pertence ao arquivo principal */
     if(registro->numeracao < totalDados){
         fseek(arqDados, sizeof(T) * registro->numeracao, SEEK_SET);
-        registro->excluido = 1;
-        fwrite(registro, sizeof(T), 1, arqDados);
+        fwrite(&registroCifrado, sizeof(T), 1, arqDados);
         fclose(arqDados);
         return {1, "Registro excluido do arquivo principal com sucesso."};
     }
@@ -221,7 +225,6 @@ RESULTADO excluirRegistro(const char *nomeArquivoDados, const char *nomeArquivoT
     fclose(arqDados);
 
     /* 4. Caso o registro tenha sido recem-adicionado, abre o arquivo temporario */
-    /* Ponteiro para o arquivo temporario */
     FILE *arqTemp = abrirArquivo(nomeArquivoTemp, "rb+");
     if(arqTemp == NULL){
         return {0, "Erro: Falha ao abrir o arquivo temporario."};
@@ -229,12 +232,8 @@ RESULTADO excluirRegistro(const char *nomeArquivoDados, const char *nomeArquivoT
 
     /* 5. Calcula a posicao no arquivo temporario, marca como excluido e sobrescreve */
     posTemp = registro->numeracao - totalDados;
-
     fseek(arqTemp, sizeof(T) * posTemp, SEEK_SET);
-
-    registro->excluido = 1;
-
-    fwrite(registro, sizeof(T), 1, arqTemp);
+    fwrite(&registroCifrado, sizeof(T), 1, arqTemp);
     fclose(arqTemp);
 
     return {1, "Registro excluido do arquivo temporario com sucesso."};
@@ -299,6 +298,7 @@ RESULTADO inserirRegistro(const char *nomeArquivoDados, const char *nomeArquivoT
 
     novoRegistro.excluido = 0;
     novoRegistro.elo = -1;
+    cifrarRegistro(&novoRegistro);
 
     /* 5. Le o primeiro registro do arquivo principal (posicao 0) para verificar caso especial */
     fseek(arqDados, 0, SEEK_SET);

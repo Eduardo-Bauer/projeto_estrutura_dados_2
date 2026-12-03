@@ -8,6 +8,7 @@
 #include "models/arquivoProduto.h"
 #include "models/indice.h"
 #include "utils/constantes.h"
+#include "utils/criptografia.h"
 
 RESULTADO lerDataset(ESTRUTURA_DATASET **bufferSaida){
     /* 1. Cria o buffer dos registros que serao lidos do dataset */
@@ -79,6 +80,7 @@ RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArqu
     while(i < quantidadeLeitura && fread(&itemPrincipal, sizeof(T), 1, arqDados) == 1){
         /* 4.1. Se o registro do arquivo principal nao estiver excluido, adiciona ao buffer */
         if(lerExcluido || itemPrincipal.excluido == 0){
+            decifrarRegistro(&itemPrincipal);
             buffer[i++] = itemPrincipal;
         }
 
@@ -91,6 +93,7 @@ RESULTADO lerRegistrosComElos(const char *nomeArquivoDados, const char *nomeArqu
             }
 
             if(lerExcluido || itemTemp.excluido == 0){
+                decifrarRegistro(&itemTemp);
                 buffer[i++] = itemTemp;
             }
 
@@ -242,6 +245,7 @@ RESULTADO pesquisaBinaria(
         /* 4.4. Achou o valor no arquivo principal: se nao estiver excluido, retorna imediatamente */
         if(!registro->excluido){
             fclose(arquivo);
+            decifrarRegistro(registro);
             *saida = registro;
             return {1, "Registro encontrado no arquivo principal."};
         }
@@ -275,6 +279,7 @@ RESULTADO pesquisaBinaria(
                     if(chaveTemp == valor && !registro->excluido){
                         fclose(arqTemp);
                         fclose(arquivo);
+                        decifrarRegistro(registro);
                         *saida = registro;
                         return {1, "Registro encontrado na area de extensao (elo)."};
                     }
@@ -306,6 +311,7 @@ RESULTADO pesquisaBinaria(
                             free(registro);
                             return {0, "Registro encontrado no arquivo temporario, mas esta excluido."};
                         }
+                        decifrarRegistro(registro);
                         *saida = registro;
                         return {1, "Registro encontrado na area de extensao."};
                     }
@@ -465,6 +471,7 @@ RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **buff
     }
 
     fclose(arquivo);
+    decifrarRegistro(registro);
     *bufferSaida = registro;
 
     return {1, "Registro encontrado com sucesso."};
@@ -489,6 +496,7 @@ RESULTADO pesquisaExaustiva(int numeroCompra, ESTRUTURA_COMPRA **bufferSaida){
     while(fread(registro, sizeof(ESTRUTURA_COMPRA), 1, arqPrincipal) == 1){
         if(registro->numeracao == numeroCompra && registro->excluido == 0){
             fclose(arqPrincipal);
+            decifrarRegistro(registro);
             *bufferSaida = registro;
             return {1, "Registro encontrado no arquivo principal com sucesso."};
         }
@@ -501,6 +509,7 @@ RESULTADO pesquisaExaustiva(int numeroCompra, ESTRUTURA_COMPRA **bufferSaida){
         while(fread(registro, sizeof(ESTRUTURA_COMPRA), 1, arqTemp) == 1){
             if(registro->numeracao == numeroCompra && registro->excluido == 0){
                 fclose(arqTemp);
+                decifrarRegistro(registro);
                 *bufferSaida = registro;
                 return {1, "Registro encontrado no arquivo temporario com sucesso."};
             }

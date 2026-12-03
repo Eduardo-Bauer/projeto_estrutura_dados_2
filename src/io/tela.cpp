@@ -33,10 +33,10 @@ int mostrarMenuInicial(){
     printf(AZUL "║" NEGRITO " Escolha uma das opções abaixo:              " PADRAO  AZUL "║\n");
     printf(AZUL "║" PADRAO " [1] - Inserir os dados iniciais             "          AZUL "║\n"
            AZUL "║" PADRAO " [2] - Mostrar os dados parcial              "          AZUL "║\n"
-           AZUL "║" PADRAO " [3] - Consultar dado por pesquisa binaria   "          AZUL "║\n"
-           AZUL "║" PADRAO " [4] - Consultar dado por sequencia binaria  "          AZUL "║\n"
+           AZUL "║" PADRAO " [3] - Consultar dados por pesquisa binaria  "          AZUL "║\n"
+           AZUL "║" PADRAO " [4] - Consultar dados por sequencia binaria "          AZUL "║\n"
            AZUL "║" PADRAO " [5] - Consultar dados a partir do indice    "          AZUL "║\n"
-           AZUL "║" PADRAO " [6] - Consultar dado por sequencia indice   "          AZUL "║\n"
+           AZUL "║" PADRAO " [6] - Consultar dados por sequencia indice  "          AZUL "║\n"
            AZUL "║" PADRAO " [7] - Inserir dados                         "          AZUL "║\n"
            AZUL "║" PADRAO " [8] - Remover dados por codigo              "          AZUL "║\n"
            AZUL "║" PADRAO " [9] - Remover dados por sequencia           "          AZUL "║\n"
@@ -61,6 +61,10 @@ void mostrarMensagem(RESULTADO mensagem) {
     } else {
         printf("%s\n", mensagem.mensagem);
     }
+}
+
+void mostrarTempo(const char *mensagem, double valor){
+    printf(AZUL "%s %.4f ms\n" PADRAO, mensagem, valor);
 }
 
 void mostrarDadosCompra(ESTRUTURA_COMPRA const *registro, int const quantidade){

@@ -56,4 +56,5 @@ void mostrarDadosCompra(ESTRUTURA_COMPRA const *registro, int const quantidade);
  */
 void mostrarDadosProduto(ESTRUTURA_PRODUTO const *registro, int const quantidade);
 
+void mostrarTempo(const char *mensagem, double valor);
 #endif

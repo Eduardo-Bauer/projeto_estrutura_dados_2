@@ -19,7 +19,8 @@ SRCS := $(SRC_DIR)/main.cpp \
 		$(SRC_DIR)/io/tela.cpp \
         $(SRC_DIR)/utils/arquivo.cpp \
 		$(SRC_DIR)/utils/hash.cpp  \
-		$(SRC_DIR)/utils/arvore.cpp
+		$(SRC_DIR)/utils/arvore.cpp \
+		$(SRC_DIR)/utils/criptografia.cpp
 
 
 # Mapeia .cpp -> .o

@@ -11,6 +11,19 @@
 #include "io/escritor.h"
 #include "io/tela.h"
 
+LARGE_INTEGER iniciarCronometro() {
+    LARGE_INTEGER tempo;
+    QueryPerformanceCounter(&tempo);
+    return tempo;
+}
+
+double finalizarCronometroMs(LARGE_INTEGER inicio) {
+    LARGE_INTEGER fim, frequencia;
+    QueryPerformanceCounter(&fim);
+    QueryPerformanceFrequency(&frequencia);
+    return ((double)(fim.QuadPart - inicio.QuadPart) * 1000.0) / (double)frequencia.QuadPart;
+}
+
 void inserirDadosIniciais(){
     mostrarMensagem({2, "Iniciando a insercao dos dados iniciais."});
 
@@ -180,6 +193,8 @@ void consultarDadosIndiceId(){
     mostrarMensagem({2, "Digite o codigo do produto que sera procurado: "});
     int produto = escolherProduto();   
 
+    LARGE_INTEGER inicioBusca = iniciarCronometro();       
+
     switch (opcao){
         case 1: {
             ESTRUTURA_COMPRA *bufferCompra = NULL;
@@ -200,11 +215,15 @@ void consultarDadosIndiceId(){
                 &bufferCompra
             ));
 
+            double tempoBuscaMs = finalizarCronometroMs(inicioBusca);
+
             if(bufferCompra != NULL){
                 mostrarDadosCompra(bufferCompra, 1);
             }
 
             free(bufferCompra);
+            
+            mostrarTempo("Tempo de consulta no indice parcial:", tempoBuscaMs);    
             break;
         }
 
@@ -232,6 +251,9 @@ void consultarDadosIndiceId(){
             }
 
             free(bufferProduto);
+
+            double tempoBuscaMs = finalizarCronometroMs(inicioBusca);
+            mostrarTempo("Tempo de consulta no indice parcial:", tempoBuscaMs);   
             break;
         }
 
@@ -306,6 +328,171 @@ void consultarDadosIndiceSequencial(){
             mostrarMensagem({0, "Opcao nao encontrada."});
         }
     }    
+}
+
+void InicializarIndiceHash(){
+    int numeroCompra;
+    int continuar = 1;
+    
+    ESTRUTURA_COMPRA *bufferCompra = NULL;
+
+    INDICE_HASH *tabelaHash = NULL;
+
+    RETORNO_HASH retornoHash;
+
+    mostrarMensagem({2, "Criando indice Hash na memoria."});
+
+    LARGE_INTEGER inicio = iniciarCronometro();
+
+    if(lerTodosRegistros(&bufferCompra).sucesso == 0){
+        mostrarMensagem({0, "Erro: Nao foi possivel carregar compras para o hash."});
+        return;
+    }
+    
+    mostrarMensagem(criarIndiceHash(bufferCompra, &tabelaHash));
+
+    free(bufferCompra);
+
+    if(tabelaHash == NULL){
+        return;
+    }
+
+    double tempoMs = finalizarCronometroMs(inicio);
+    mostrarTempo("Tempo de criacao do indice Hash:", tempoMs);
+
+    while(continuar == 1){
+        ESTRUTURA_COMPRA *registro = NULL;
+
+        mostrarMensagem({2, "Digite a numeracao da compra: "});
+        scanf("%d", &numeroCompra);
+
+        if(numeroCompra < 0){
+            mostrarMensagem({0, "Numeracao invalida."});
+            continue;
+        }
+
+        LARGE_INTEGER inicioBusca = iniciarCronometro();
+
+        retornoHash = consultarIndiceHash(&tabelaHash, numeroCompra);
+        
+        if(retornoHash.arquivo == 1){
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, retornoHash.posFisico, &registro));
+
+        }else if(retornoHash.arquivo == 2){
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_COMPRA>(ARQUIVO_TEMP_COMPRA, retornoHash.posFisico, &registro));
+
+        }else{
+            mostrarMensagem({0, "Compra nao encontrada no indice hash."});
+        }
+
+        double tempoBuscaMs = finalizarCronometroMs(inicioBusca);
+
+        if(registro != NULL){
+            mostrarDadosCompra(registro, 1);
+            free(registro);
+        }
+
+        mostrarTempo("Tempo de consulta no indice Hash:", tempoBuscaMs);
+
+        mostrarMensagem({2, "Deseja realizar outra consulta no Hash? (1 - Sim / 0 - Nao): "});
+        scanf("%d", &continuar);
+    }
+
+    limparIndiceHash(&tabelaHash);
+}
+
+void InicializarIndiceTree() {
+    int idProduto = 0;
+    int continuar = 1;
+
+    ESTRUTURA_PRODUTO *bufferProduto = NULL;
+
+    NODO_ARVORE_B *raizArvoreB = NULL;
+
+    RETORNO_ARVORE retornoArvore;
+
+    mostrarMensagem({2, "Criando indice em Arvore B na memoria."});
+
+    LARGE_INTEGER inicio = iniciarCronometro();
+
+    if (lerTodosRegistros(&bufferProduto).sucesso == 0) {
+        mostrarMensagem({0, "Erro: Nao foi possivel carregar produtos para a arvore B."});
+        return;
+    }
+
+    mostrarMensagem(criarIndiceArvoreB(bufferProduto, &raizArvoreB));
+
+    free(bufferProduto);
+
+    if(raizArvoreB == NULL){
+        return;
+    }
+
+    double tempoMs = finalizarCronometroMs(inicio);
+    mostrarTempo("Tempo de criacao do indice Arvore B:", tempoMs);
+
+    while(continuar == 1){
+        ESTRUTURA_PRODUTO *registro = NULL;
+
+        mostrarMensagem({2, "Digite o product_id do produto: "});
+        scanf("%d", &idProduto);
+
+        LARGE_INTEGER inicioBusca = iniciarCronometro();        
+
+        retornoArvore = consultarIndiceArvoreB(raizArvoreB, idProduto);
+
+        if (retornoArvore.arquivo == 1) {
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, retornoArvore.posFisico, &registro));
+
+        } else if (retornoArvore.arquivo == 2) {
+            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_PRODUTO>(ARQUIVO_TEMP_PRODUTO, retornoArvore.posFisico, &registro));
+
+        } else {
+            mostrarMensagem({0, "Produto nao encontrado na arvore B."});
+        }
+
+        double tempoBuscaMs = finalizarCronometroMs(inicioBusca);
+
+        if (registro != NULL) {
+            mostrarDadosProduto(registro, 1);
+            free(registro);
+        }
+
+        mostrarTempo("Tempo de consulta na arvore B:", tempoBuscaMs);        
+
+        mostrarMensagem({2, "Deseja realizar outra consulta na B-tree? (1 - Sim / 0 - Nao): "});
+        scanf("%d", &continuar);
+    }
+
+    limparIndiceArvoreB(&raizArvoreB);
+}
+
+void ConsultarExaustiva(){
+    int continuar = 1;
+    int numeroCompra = 0;
+
+    while(continuar == 1){
+        ESTRUTURA_COMPRA *registro = NULL;
+
+        mostrarMensagem({2, "Digite a numeracao da compra: "});
+        scanf("%d", &numeroCompra);
+
+        LARGE_INTEGER inicioBusca = iniciarCronometro();       
+
+        mostrarMensagem(pesquisaExaustiva(numeroCompra, &registro));
+
+        double tempoBuscaMs = finalizarCronometroMs(inicioBusca);
+
+        if(registro != NULL){
+            mostrarDadosCompra(registro, 1);
+            free(registro);
+        }
+
+        mostrarTempo("Tempo de consulta exaustiva:", tempoBuscaMs);    
+
+        mostrarMensagem({2, "Deseja realizar outra consulta exaustiva? (1 - Sim / 0 - Nao): "});
+        scanf("%d", &continuar);
+    }
 }
 
 void inserirRegistro(){
@@ -501,134 +688,6 @@ void encerrarSistema(){
     mostrarMensagem(reorganizarArquivo<ESTRUTURA_COMPRA, INDICE_COMPRA>(ARQUIVO_COMPRA, ARQUIVO_TEMP_COMPRA, ARQUIVO_INDICE_COMPRA));
 
     mostrarMensagem({1, "Sistema encerrado com sucesso."});
-}
-
-void InicializarIndiceHash(){
-    int numeroCompra;
-    int continuar = 1;
-    
-    ESTRUTURA_COMPRA *bufferCompra = NULL;
-
-    INDICE_HASH *tabelaHash = NULL;
-
-    RETORNO_HASH retornoHash;
-
-    mostrarMensagem({2, "Criando indice Hash na memoria."});
-
-    if(lerTodosRegistros(&bufferCompra).sucesso == 0){
-        mostrarMensagem({0, "Erro: Nao foi possivel carregar compras para o hash."});
-        return;
-    }
-    
-    mostrarMensagem(criarIndiceHash(bufferCompra, &tabelaHash));
-
-    free(bufferCompra);
-
-    while(continuar == 1){
-        ESTRUTURA_COMPRA *registro = NULL;
-
-        mostrarMensagem({2, "Digite a numeracao da compra: "});
-        scanf("%d", &numeroCompra);
-
-        if(numeroCompra < 0){
-            mostrarMensagem({0, "Numeracao invalida."});
-            continue;
-        }
-
-        retornoHash = consultarIndiceHash(&tabelaHash, numeroCompra);
-        
-        if(retornoHash.arquivo == 1){
-            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_COMPRA>(ARQUIVO_COMPRA, retornoHash.posFisico, &registro));
-
-        }else if(retornoHash.arquivo == 2){
-            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_COMPRA>(ARQUIVO_TEMP_COMPRA, retornoHash.posFisico, &registro));
-
-        }else{
-            mostrarMensagem({0, "Compra nao encontrada no indice hash."});
-        }
-
-        if(registro != NULL){
-            mostrarDadosCompra(registro, 1);
-            free(registro);
-        }
-
-        mostrarMensagem({2, "Deseja realizar outra consulta no Hash? (1 - Sim / 0 - Nao): "});
-        scanf("%d", &continuar);
-    }
-
-    limparIndiceHash(&tabelaHash);
-}
-
-void InicializarIndiceTree() {
-    int idProduto = 0;
-    int continuar = 1;
-
-    ESTRUTURA_PRODUTO *bufferProduto = NULL;
-
-    NODO_ARVORE_B *raizArvoreB = NULL;
-
-    RETORNO_ARVORE retornoArvore;
-
-    mostrarMensagem({2, "Criando indice em Arvore B na memoria."});
-
-    if (lerTodosRegistros(&bufferProduto).sucesso == 0) {
-        mostrarMensagem({0, "Erro: Nao foi possivel carregar produtos para a arvore B."});
-        return;
-    }
-
-    mostrarMensagem(criarIndiceArvoreB(bufferProduto, &raizArvoreB));
-    free(bufferProduto);
-
-    while(continuar == 1){
-        ESTRUTURA_PRODUTO *registro = NULL;
-
-        mostrarMensagem({2, "Digite o product_id do produto: "});
-        scanf("%d", &idProduto);
-
-        retornoArvore = consultarIndiceArvoreB(raizArvoreB, idProduto);
-
-        if (retornoArvore.arquivo == 1) {
-            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, retornoArvore.posFisico, &registro));
-
-        } else if (retornoArvore.arquivo == 2) {
-            mostrarMensagem(lerRegistroArquivo<ESTRUTURA_PRODUTO>(ARQUIVO_TEMP_PRODUTO, retornoArvore.posFisico, &registro));
-
-        } else {
-            mostrarMensagem({0, "Produto nao encontrado na arvore B."});
-        }
-
-        if (registro != NULL) {
-            mostrarDadosProduto(registro, 1);
-            free(registro);
-        }
-
-        mostrarMensagem({2, "Deseja realizar outra consulta na B-tree? (1 - Sim / 0 - Nao): "});
-        scanf("%d", &continuar);
-    }
-
-    limparIndiceArvoreB(&raizArvoreB);
-}
-
-void ConsultarExaustiva(){
-    int continuar = 1;
-    int numeroCompra = 0;
-
-    while(continuar == 1){
-        ESTRUTURA_COMPRA *registro = NULL;
-
-        mostrarMensagem({2, "Digite a numeracao da compra: "});
-        scanf("%d", &numeroCompra);
-
-        mostrarMensagem(pesquisaExaustiva(numeroCompra, &registro));
-
-        if(registro != NULL){
-            mostrarDadosCompra(registro, 1);
-            free(registro);
-        }
-
-        mostrarMensagem({2, "Deseja realizar outra consulta exaustiva? (1 - Sim / 0 - Nao): "});
-        scanf("%d", &continuar);
-    }
 }
 
 int main(){
