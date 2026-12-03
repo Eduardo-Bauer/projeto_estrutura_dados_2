@@ -452,17 +452,22 @@ template RESULTADO pesquisaIndice<ESTRUTURA_COMPRA, INDICE_COMPRA>(
 
 template <typename T>
 RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **bufferSaida){
+    /* 1. Cria espaço na memoria para o registro lido */
+    /* buffer de memoria para  o registro que sera lido */
     T *registro = (T*)malloc(sizeof(T));
     if(registro == NULL){
         return {0, "Erro: Memoria insuficiente para o registro."};
     }
 
+    /* 2. Abre o arquivo que sera lido */
+    /* ponteiro para o arquivo de dados */
     FILE *arquivo = fopen(nomeArquivo, "rb");
     if(arquivo == NULL){
         free(registro);
         return {0, "Erro: Falha ao abrir o arquivo."};
     }
 
+    /* 3. Faz a leitura do registro no arquivo */
     fseek(arquivo, sizeof(T) * deslocamento, SEEK_SET);
     if(fread(registro, sizeof(T), 1, arquivo) != 1){
         fclose(arquivo);
@@ -481,18 +486,22 @@ template RESULTADO lerRegistroArquivo<ESTRUTURA_COMPRA>(const char*, int, ESTRUT
 template RESULTADO lerRegistroArquivo<ESTRUTURA_PRODUTO>(const char*, int, ESTRUTURA_PRODUTO**);
 
 RESULTADO pesquisaExaustiva(int numeroCompra, ESTRUTURA_COMPRA **bufferSaida){
+    /* 1. Cria espaço na memoria para o registro lido */
+    /* buffer de memoria para  o registro que sera lido */
     ESTRUTURA_COMPRA *registro = (ESTRUTURA_COMPRA*)malloc(sizeof(ESTRUTURA_COMPRA));
     if(registro == NULL){
         return {0, "Erro: Memoria insuficiente para o registro."};
     }
 
-    /* 1. Varre sequencialmente o arquivo principal de compras */
+    /* 2. Abre o arquivo principal de compras */
+    /* ponteiro para o arquivo de compras */
     FILE *arqPrincipal = fopen(ARQUIVO_COMPRA, "rb");
     if(arqPrincipal == NULL){
         free(registro);
         return {0, "Erro: Falha ao abrir o arquivo principal de compras."};
     }
 
+    /* 3. Varre sequencialmente o arquivo principal de compras */
     while(fread(registro, sizeof(ESTRUTURA_COMPRA), 1, arqPrincipal) == 1){
         if(registro->numeracao == numeroCompra && registro->excluido == 0){
             fclose(arqPrincipal);
@@ -503,7 +512,8 @@ RESULTADO pesquisaExaustiva(int numeroCompra, ESTRUTURA_COMPRA **bufferSaida){
     }
     fclose(arqPrincipal);
 
-    /* 2. Se nao encontrou, varre sequencialmente o arquivo temporario */
+    /* 4. Se nao encontrou, varre sequencialmente o arquivo temporario */
+    /* ponteiro para o arquivo temporario de compras */
     FILE *arqTemp = fopen(ARQUIVO_TEMP_COMPRA, "rb");
     if(arqTemp != NULL){
         while(fread(registro, sizeof(ESTRUTURA_COMPRA), 1, arqTemp) == 1){

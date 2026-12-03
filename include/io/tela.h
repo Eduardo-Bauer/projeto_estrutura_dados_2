@@ -40,7 +40,7 @@ void mostrarMensagem(RESULTADO mensagem);
  * @brief               Mostra os dados das compras registradas.
  * 
  * @param registro      Ponteiro para o buffer das compras.
- * @param quantidade    quantidade de registros para mostrar.
+ * @param quantidade    Quantidade de registros para mostrar.
  * 
  * @return void         Retorna nada.
  */
@@ -50,11 +50,19 @@ void mostrarDadosCompra(ESTRUTURA_COMPRA const *registro, int const quantidade);
  * @brief               Mostra os dados dos produtos registradas.
  * 
  * @param arquivo       Ponteiro para o buffer dos produtos.
- * @param quantidade    quantidade de registros para mostrar.
+ * @param quantidade    Quantidade de registros para mostrar.
  * 
  * @return void         Retorna nada.
  */
 void mostrarDadosProduto(ESTRUTURA_PRODUTO const *registro, int const quantidade);
 
+/**
+ * @brief           Mostra a mensagem com o tempo que levou o algoritmo.
+ * 
+ * @param mensagem  Mensagem que será mostrada.
+ * @param valor     Tempo que o algoritmo levou para executar.
+ * 
+ * @return void     Retorna nada.
+ */
 void mostrarTempo(const char *mensagem, double valor);
 #endif

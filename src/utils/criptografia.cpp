@@ -1,17 +1,29 @@
-#include <stddef.h>
+#include <stdio.h>
 #include "utils/criptografia.h"
 
-/* Tabela de substituicao monoalfabetica (66 caracteres, correspondencia 1-para-1) */
-static const char ALFABETO_ORIGINAL[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._- ";
-static const char ALFABETO_CIFRADO[]  = "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM7418529630- _.";
+/* Tabelas de substituicao cobrindo ASCII 32 (' ') a 122 ('z') */
+static const char TABELA_CIFRAR[92] =
+    ".!\"#$%&'()*+,_-/"
+    "7418529630"
+    ":;<=>?@"
+    "QWERTYUIOPASDFGHJKLZXCVBNM"
+    "[\\]^ `"
+    "qwertyuiopasdfghjklzxcvbnm";
 
-static char substituirCaractere(char c, const char *origem, const char *destino) {
-    for (int i = 0; origem[i] != '\0'; i++) {
-        if (origem[i] == c) {
-            return destino[i];
-        }
+static const char TABELA_DECIFRAR[92] =
+    "_!\"#$%&'()*+,. /"
+    "9258147036"
+    ":;<=>?@"
+    "KXVMCNOPHQRSZYIJADLEGWBUFT"
+    "[\\]^-`"
+    "kxvmcnophqrszyijadlegwbuft";
+
+static char substituirCaractere(char c, const char *tabela) {
+    unsigned char uc = (unsigned char)c;
+    if (uc < ' ' || uc > 'z') {
+        return c;
     }
-    return c;
+    return tabela[uc - ' '];
 }
 
 void cifrarTexto(char *texto) {
@@ -20,7 +32,7 @@ void cifrarTexto(char *texto) {
     }
 
     for (int i = 0; texto[i] != '\0'; i++) {
-        texto[i] = substituirCaractere(texto[i], ALFABETO_ORIGINAL, ALFABETO_CIFRADO);
+        texto[i] = substituirCaractere(texto[i], TABELA_CIFRAR);
     }
 }
 
@@ -30,7 +42,7 @@ void decifrarTexto(char *texto) {
     }
 
     for (int i = 0; texto[i] != '\0'; i++) {
-        texto[i] = substituirCaractere(texto[i], ALFABETO_CIFRADO, ALFABETO_ORIGINAL);
+        texto[i] = substituirCaractere(texto[i], TABELA_DECIFRAR);
     }
 }
 

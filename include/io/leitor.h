@@ -107,13 +107,44 @@ RESULTADO pesquisaIndice(
     T **saida
 );
 
+/**
+ * @brief                   Realiza o calculo da quantidade de registros no arquivo de dados + temporario.
+ * 
+ * Se não conseguir abrir o arquivo primário retorna 0, se não conseguir abrir o arquivo temporario retorna o total do arquivo de dados.
+ * 
+ * @param nomeArquivoDados  Caminho do arquivo de dados (produtos ou compras).
+ * @param nomeArquivoTemp   Caminho do arquivo temporario.
+ * 
+ * @return int              Retorna a quantidade de registros calculado.
+ */
 template <typename T>
 int calcularQuantidadeRegistros(const char *nomeArquivoDados, const char *nomeArquivoTemp);
 
+/**
+ * @brief               Faz a leitura de um registro em um arquivo, através do deslocamento já calculado.
+ * 
+ * Se não puder criar o buffer, abrir o arquivo e não ler nenhum registro, retorna uma mensagem de erro {0, "..."}.
+ * 
+ * @param nomeArquivo   Caminho do arquivo de dados (produtos ou compras).
+ * @param deslocamento  Deslocamento/endereço fisico do registro no arquivo.
+ * @param bufferSaida   Ponteiro para ponteiro onde sera armazenado o registro encontrado.
+ * 
+ * @return RESULTADO        Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
+ */
 template <typename T>
 RESULTADO lerRegistroArquivo(const char *nomeArquivo, int deslocamento, T **bufferSaida);
 
-RESULTADO pesquisaExaustiva(int idProduto, ESTRUTURA_COMPRA **bufferSainda);
+/**
+ * @brief               Faz uma pesquisa do ínicio até o fim do arquivo de compras procurando por um registro.
+ * 
+ * Se não puder criar o buffer, abrir o arquivo e não ler nenhum registro, retorna uma mensagem de erro {0, "..."}.
+ * 
+ * @param numeroCompra  Numero da compra para ser procurada.
+ * @param bufferSainda  Ponteiro para ponteiro onde sera armazenado o registro encontrado.
+ * 
+ * @return RESULTADO        Retorna {1, "..."} se sucesso, {0, "..."} se falhou.
+ */
+RESULTADO pesquisaExaustiva(int numeroCompra, ESTRUTURA_COMPRA **bufferSainda);
 
 /**
  * @brief       Pergunta o numero do produto que você quer usar.

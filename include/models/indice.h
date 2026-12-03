@@ -27,12 +27,14 @@ typedef struct indice_hash{
     indice_hash *elo;         
 }INDICE_HASH;
 
+/* Estrutura existente dentro do nada chave de cada nodo da arvore B. */
 typedef struct chave_arvore {
-    int product_id;  /* Chave de ordenacao do arquivo de produtos */
-    int posFisico;   /* RRN no arquivo (0, 1, 2...) */
-    int arquivo;     /* 1 = principal (ARQUIVO_PRODUTO), 2 = temporario (ARQUIVO_TEMP_PRODUTO) */
+    int product_id;  
+    int posFisico;   
+    int arquivo;     
 } CHAVE_ARVORE;
 
+/* Estrutura existente dentro do cada nodo da arvore B. */
 typedef struct nodo_arvore_b {
     int qtdChaves;
     int ehFolha;

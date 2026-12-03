@@ -92,6 +92,7 @@ static int inserirNaoCheio(NODO_ARVORE_B *nodo, CHAVE_ARVORE chave) {
 }
 
 RESULTADO inserirChaveArvoreB(NODO_ARVORE_B **raiz, CHAVE_ARVORE chave) {
+    /* 1. Verifica se a chave é o primeiro registro na arvore , se sim cria o primeiro nodo */
     if (*raiz == NULL) {
         *raiz = criarNodoArvoreB(1);
         if (*raiz == NULL) {
@@ -103,8 +104,9 @@ RESULTADO inserirChaveArvoreB(NODO_ARVORE_B **raiz, CHAVE_ARVORE chave) {
         return {1, "Chave inserida na arvore B com sucesso."};
     }
 
-    /* Se a raiz estiver cheia, a arvore cresce em altura */
+    /* 2. Verifica se o nodo está cheio de chaves, se sim a arvore cresce em altura (split)*/
     if ((*raiz)->qtdChaves == MAX_CHAVES_ARVORE_B) {
+        /* Novo novo nodo na maior altura da arvore (raiz) */
         NODO_ARVORE_B *novaRaiz = criarNodoArvoreB(0);
         if (novaRaiz == NULL) {
             return {0, "Erro: Memoria insuficiente para expandir a arvore B."};
@@ -119,6 +121,7 @@ RESULTADO inserirChaveArvoreB(NODO_ARVORE_B **raiz, CHAVE_ARVORE chave) {
         int i = (chave.product_id > novaRaiz->chaves[0].product_id) ? 1 : 0;
         *raiz = novaRaiz;
 
+        /* 3. Insere mais uma chave no nodo */
         if (!inserirNaoCheio(novaRaiz->filhos[i], chave)) {
             return {0, "Erro: Memoria insuficiente ao inserir na arvore B."};
         }
@@ -126,6 +129,7 @@ RESULTADO inserirChaveArvoreB(NODO_ARVORE_B **raiz, CHAVE_ARVORE chave) {
         return {1, "Chave inserida na arvore B com sucesso."};
     }
 
+    /* 3. Insere mais uma chave no nodo */
     if (!inserirNaoCheio(*raiz, chave)) {
         return {0, "Erro: Memoria insuficiente ao inserir na arvore B."};
     }
@@ -134,27 +138,35 @@ RESULTADO inserirChaveArvoreB(NODO_ARVORE_B **raiz, CHAVE_ARVORE chave) {
 }
 
 RESULTADO criarIndiceArvoreB(ESTRUTURA_PRODUTO *buffer, NODO_ARVORE_B **raizSaida) {
+    /* 1. verifica se tem algum registro para criar a arvore */
     if (buffer == NULL) {
         return {0, "Erro: Sem registros para criar indice em arvore B."};
     }
 
+    /* quantidade de registros no arquivo principal de produtos */
     int quantArquivoPrincipal = calcularQuantidadeRegistros<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, NULL);
+
+    /* quantidade de registro no arquivo principal + temporario dos produtos */
     int quantTotal = calcularQuantidadeRegistros<ESTRUTURA_PRODUTO>(ARQUIVO_PRODUTO, ARQUIVO_TEMP_PRODUTO);
 
+    /* ponteiro que irá armazenar a arvore criada */
     NODO_ARVORE_B *raiz = NULL;
 
+    /* 2. percorre todos os registros de produtos e cria as chaves da arvore */
     for (int i = 0; i < quantTotal && buffer[i].product_id != 0; i++) {
+        /* chave da arvore */
         CHAVE_ARVORE item;
         item.product_id = buffer[i].product_id;
 
         if (buffer[i].numeracao >= quantArquivoPrincipal) {
-            item.arquivo = 2;
+            item.arquivo = 2; // arquivo temporario
             item.posFisico = buffer[i].numeracao - quantArquivoPrincipal;
         } else {
-            item.arquivo = 1;
+            item.arquivo = 1; // arquivo principal
             item.posFisico = buffer[i].numeracao;
         }
 
+        /* 2.1. realiza a inserção da chave na arvore */
         RESULTADO res = inserirChaveArvoreB(&raiz, item);
         if (res.sucesso == 0) {
             limparIndiceArvoreB(&raiz);
@@ -167,14 +179,16 @@ RESULTADO criarIndiceArvoreB(ESTRUTURA_PRODUTO *buffer, NODO_ARVORE_B **raizSaid
 }
 
 RETORNO_ARVORE consultarIndiceArvoreB(NODO_ARVORE_B *raiz, int product_id) {
+    /* ponteiro temporario para percorrer a arvore */
     NODO_ARVORE_B *atual = raiz;
 
+    /* 1. Percorre a arvore da raiz */
     while (atual != NULL) {
         int esq = 0;
         int dir = atual->qtdChaves - 1;
         int pos = atual->qtdChaves;
 
-        /* Pesquisa binaria dentro do nodo atual */
+        /* 2. Pesquisa binaria dentro do nodo atual */
         while (esq <= dir) {
             int meio = esq + (dir - esq) / 2;
 
@@ -188,6 +202,7 @@ RETORNO_ARVORE consultarIndiceArvoreB(NODO_ARVORE_B *raiz, int product_id) {
             }
         }
 
+        /* 1.1. Se o nodo analizado for uma folha, retorna que não achou */
         if (atual->ehFolha) {
             return {-1, -1};
         }
